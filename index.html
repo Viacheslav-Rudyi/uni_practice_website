@@ -2,6 +2,7 @@
 <html>
 	<head>
 		<title>Захист практики Рудий</title>
+		<link rel="stylesheet" href="style.css">
 	</head>
 	<body>
 		<div class="container">
@@ -16,10 +17,170 @@
 				</ul>
 				<li>Робоче місце: .NET розробник</li>
 				<li>Керівник від бази: Делпорте Р. Є.</li>
-				<li>Склад групи...</li>
+				<li>Склад групи:</li>
+				<ul>
+					<li>Рудий Вячеслав</li>
+					<li>Юрків Андрій</li>
+					<li>Крупка Юлія</li>
+					<li>Івасюк Василь</li>
+					<li>Гарпуль Юрій</li>
+					<li>Дубець Іван</li>
+				</ul>
 			</ul>
 			<hr>
 			<h2>Індивідуальні завдання</h2>
-		</div>		
+			<h3>Теми і цілі</h3>
+			<p>Тема проєкту: онлайн кінотеатр</p>
+			<p>Ціль: розробити веб-застосунок, який дає користувачам можливість переглядати афішу фільмів, фільтрувати їх за жанрами, переглядати доступні сеанси та оформити бронювання квитків на них. Для адміністратора кінотеатру потрібно реалізувати адмін-панель, в якій можна додавати/редагувати нові фільми, сеанси, зали та встановити типи сидінь у залах (звичайні, VIP, Premium)</p>
+			
+			<hr>
+			<h3>Мови програмування та засоби</h3>
+			<ul>
+				<li>Backend частина виконана за допомогою ASP.NET Core фреймворка та мови програмування C#</li>
+				<li>Для створення базової структури БД використано MSSQL</li>
+				<li>Для зв'язку з БД використано фреймворк EF Core</li>
+				<li>Frontend реалізовано за допомогою фреймворка Blazor</li>
+				<li>Для інтерактивних елементів клієнтської чатсини використано JavaScript</li>
+			</ul>
+
+			<hr>
+			<h3>Проєктування бази даних разом з командою</h3>
+			<p>Таблиці бази даних розділені на 4 групи:</p>
+			<ul>
+				<li>Менеджмент сесій (місця, зали, сесії, бронювання)</li>
+				<li>Менеджмент фільмів (фільми, актори/режисери)</li>
+				<li>Менеджмент замовлень (замовлення, оплати)</li>
+				<li>Таблиця користувачів</li>
+			</ul>
+			<p>Схема бази даних має наступний вигляд:</p>
+			<img src="img/bd_cinema.png" alt="db designer scheme">
+			<p>Вона також доступна за <a target="_blank" href="https://erd.dbdesigner.net/designer/schema/1768411877-bd_cinema">посиланням</a>.</p>
+			<p>Мною запропоновано використання бітових прапорців для позначення жанрів фільму. Це дозволяє спроєктувати БД без зв'язуючої таблиці. Таким чином, ми зменшуємо використання місця в базі даних та спрощуємо запити до неї. Крім того, це дозволяє легко реалізувати фільтрацію за одним жанром, кількома, чи виключенням жанрів з переліку за допомогою побітових операцій. <br><br>Демонстрація фільтрів доступна за <a target="_blank" href="https://viacheslav-rudyi.github.io/binary-genre-filter/">посиланням</a>. <a target="_blank" href="https://github.com/Viacheslav-Rudyi/binary-genre-filter">Репозиторій</a>.</p>
+			<img src="img/binary_filter.png" alt="">
+			<hr>
+			<h3>Створення адмін контролера для налаштування залів</h3>
+			<p>Функції контролера:</p>
+			<ul>
+				<li>Створення та редагування залів</li>
+				<li>Візуальний редактор конфігурації місць</li>
+				<li>Налаштування типів місць (standard, premium, VIP)</li>
+				<li>Налаштування розмірності залів</li>
+			</ul>
+			<br>
+			<p>Імплементація:</p>
+			<p>Основна логіка оновлення конфігурації кінозалу реалізована в <code>HallController</code>, який здійснює виклики <code>HallService</code></p>
+			<pre>
+				<code>
+IActionResult Create();
+
+[HttpPost] Task<IActionResult> Create(CreateHallViewModel model);
+Task<IActionResult> Edit(int id);
+[HttpPost] Task<IActionResult> Edit(HallDetailViewModel model);
+[HttpPost] Task<IActionResult> Delete(int id);
+
+Task<IActionResult> Layout(int id)
+[HttpPost] ResetLayout(int id, string name, int r, int c);
+[HttpPost] Task<IActionResult> UpdateLayout(int id, int r, int c, string ls);
+				</code>
+			</pre>
+			<h4>Галерея:</h4>
+			<p>Адмін-панель залів:</p>
+			<img src="img/halls.png" alt="">
+			<p>Редактор типів місць у залі:</p>
+			<img src="img/hall_editing.png" alt="">
+
+			<hr>
+			<h3>Підключення клієнтського контролера вибору місць</h3>
+			<p>Сторінка вибору місць створена за доомогою viewModel та cshtml. Мною тсорено viewmodel та підключено її до фронт-енд сторінки. Відображення мапи залу та доступних місць виконує наступний код:</p>
+			<pre>
+				<code>
+&lt;!-- Seat Map --&gt;
+&lt;div class="seat-map"&gt;
+@{
+	var rows = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".Substring(0, Model.HallData.Rows).ToCharArray();
+	string[] seatClasses =
+
+		[
+		"occupied",
+		"available",
+		"premium",
+		"vip",
+
+		];
+	for (int i = 0; i &lt; Model.HallData.Rows; i++)
+	{
+		&lt;div class="seat-row"&gt;
+		&lt;span class="row-label"&gt;@rows[i]&lt;/span&gt;
+		@for (int j = 1; j &lt;= Model.HallData.Columns; j++)
+		{
+			var seatId = $"{rows[i]}{j}";
+			var seatType = Model.LayoutArray[i, j - 1];
+			&lt;div class="seat @seatClasses[seatType]" data-seat="@seatId" numeric="@($"{i}-{j-1}")"
+			added-price="@(Model.addedPrice[seatType])" id="@seatId" title="Seat @seatId"&gt;
+			@j
+			&lt;/div&gt;
+		}
+		&lt;span class="row-label"&gt;@rows[i]&lt;/span&gt;
+		&lt;/div&gt;
+	}
+}
+&lt;/div&gt;
+				</code>
+			</pre>
+			<hr>
+			<h3>Резервація місць:</h3>
+			<p>Метод <code>ReserveSeatAsync</code> обробляє запити бронювання. Він перевіряє доступність обраного місця та створює тимчасові резервації.</p>
+			<pre>
+				<code>
+public async Task<bool> ReserveSeatAsync(int seatId, int sessionId, decimal price, string? userId = null)
+    {
+        var isAvailiable = await IsSeatAvailableAsync(seatId, sessionId);
+        if (isAvailiable == false) return false;
+        
+        _seatReservations.Add(new SeatReservation()
+        {
+            SessionId = sessionId,
+            SeatId = seatId,
+            Status = ReservationStatus.Reserved,
+            ReservedAt = DateTime.Now,
+            ExpiresAt = DateTime.Now + new TimeSpan(0, 15, 0),
+            ReservedByUserId = userId,
+            Price = price
+        });
+        await _context.SaveChangesAsync();
+        return true;
+    }
+				</code>
+			</pre>
+
+			<h3>Видалення резервацій:</h3>
+			<p>Якщо для заброньованих місць не були оформлені квитки протягом 15 хвилин, такі бронювання мають бути видалені з БД. Для цього реалізовано фоновий сервіс, який щохвилини перевіряє наявність таких бронювань та видаляє їх:</p>
+			<pre>
+				<code>
+private async Task&lt;IEnumerable&lt;SeatReservation>> GetExpiredAsync(CinemaDbContext context)
+{
+	var reservations = await context.SeatReservations.Where(sr =>
+	sr.Status == ReservationStatus.Reserved && sr.ExpiresAt &lt; DateTime.Now).ToListAsync();
+	return reservations.AsEnumerable();
+}
+
+private async Task CleanupExpiredAsync(CinemaDbContext context)
+{
+	var toCleanup = await GetExpiredAsync(context);
+	context.SeatReservations.RemoveRange(toCleanup);
+	await context.SaveChangesAsync();
+}
+				</code>
+			</pre>
+
+			<hr>
+			<h3>Тестування та апробація</h3>
+			<p>Тестування створених репозиторіїв здійснювалося за допомогою unit тестів з використанням бібліотеки xunit. Перед додаванням записів у базу даних, здійснюється перевірка їхньої правильності за допомогою FluentValidation</p>
+
+			<hr>
+			<h2>Результати роботи</h2>
+			<p>Відео демострація роботи проєкту доступна за <a target="_blank" href="https://softserveinc.zoom.us/rec/share/jMf_gmX4ZdOCgVlTws3jpmYjGJSY3WLlnHStzCSbjAmHGoL9TM5JdGuN4h4i2OB1.G79N-uz19CyPn0Mw">посиланням</a> (00:34:34)</p>
+			<p>Код проєкту розміщено на платформі GitHub за <a target="_blank" href="https://github.com/vjwua/cnu_cinema_practice">посиланням</a></p>
+		</div>
 	</body>
 </html>
